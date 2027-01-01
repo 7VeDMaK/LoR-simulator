@@ -13,6 +13,10 @@ class BaseEffect:
 
     # === БАЗОВЫЕ СОБЫТИЯ (Lifecycle) ===
 
+    def on_apply_resists(self, unit, **kwargs):
+        """Поправка к unit.hp_resists. Вызывается при каждом пересчёте уже на свежих значениях."""
+        pass
+
     def on_combat_start(self, unit, *args, **kwargs):
         """
         Вызывается 1 раз в самом начале битвы, перед первым раундом.

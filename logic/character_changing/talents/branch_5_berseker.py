@@ -2,7 +2,17 @@ from core.dice import Dice
 from core.enums import DiceType
 from core.logging import logger, LogLevel  # [NEW] Import
 from core.ranks import get_base_roll_by_level
+from core.resistances import worn_armor
 from logic.character_changing.passives.base_passive import BasePassive
+
+
+def _lower_resists(unit, *kinds):
+    """Без брони снижает сопротивления на 0.25, но не ниже 0.5. То, что уже лучше 0.5, не трогает."""
+    if worn_armor(unit.armor_id):
+        return
+    for kind in kinds:
+        value = getattr(unit.hp_resists, kind)
+        setattr(unit.hp_resists, kind, min(value, max(0.5, value - 0.25)))
 
 
 # ==========================================
@@ -19,23 +29,16 @@ class TalentNakedDefense(BasePassive):
     )
     is_active_ability = False
 
+    def on_apply_resists(self, unit, **kwargs):
+        if worn_armor(unit.armor_id):
+            return
+        # 1.0 = Normal, 2.0 = Fatal. Чем меньше, тем лучше: срезаем уязвимости до 1.0
+        for kind in ("slash", "pierce", "blunt"):
+            setattr(unit.hp_resists, kind, min(getattr(unit.hp_resists, kind), 1.0))
+
     def on_combat_start(self, unit, log_func, **kwargs):
-        # Список "пустых" названий брони
-        empty_armors = ["none", "Без брони", "empty", "naked", "clothes", "rag", "одежда"]
-
-        current_armor = str(unit.armor_name).lower() if unit.armor_name else "none"
-
-        if current_armor in empty_armors:
-            # "Срезаем" уязвимости до 1.0
-            # В Project Moon системе: 1.0 = Normal, 2.0 = Fatal. Чем меньше, тем лучше.
-            unit.hp_resists.slash = min(unit.hp_resists.slash, 1.0)
-            unit.hp_resists.pierce = min(unit.hp_resists.pierce, 1.0)
-            unit.hp_resists.blunt = min(unit.hp_resists.blunt, 1.0)
-
-            if log_func:
-                log_func(f"🛡️ **{self.name}**: Дикая стойкость. Уязвимости сброшены до Нормальных.")
-
-            logger.log(f"🛡️ Naked Defense: Resists capped at 1.0 for {unit.name}", LogLevel.VERBOSE, "Talent")
+        if not worn_armor(unit.armor_id) and log_func:
+            log_func(f"🛡️ **{self.name}**: Дикая стойкость. Уязвимости сброшены до Нормальных.")
 
 
 # ==========================================
@@ -152,14 +155,12 @@ class TalentNakedDefense2(BasePassive):
     )
     is_active_ability = False
 
+    def on_apply_resists(self, unit, **kwargs):
+        _lower_resists(unit, "slash", "blunt")
+
     def on_combat_start(self, unit, log_func, **kwargs):
-        if not unit.armor_name or unit.armor_name.lower() in ["none", "нет"]:
-            # Упрощение: снижаем Slash и Blunt
-            unit.hp_resists.slash = max(0.5, unit.hp_resists.slash - 0.25)
-            unit.hp_resists.blunt = max(0.5, unit.hp_resists.blunt - 0.25)
-            if log_func: log_func(f"🛡️ **{self.name}**: Резисты Slash/Blunt снижены на 0.25")
-            logger.log(f"🛡️ Naked Defense 2: Reduced Slash/Blunt resist by 0.25 for {unit.name}", LogLevel.VERBOSE,
-                       "Talent")
+        if not worn_armor(unit.armor_id) and log_func:
+            log_func(f"🛡️ **{self.name}**: Резисты Slash/Blunt снижены на 0.25")
 
 
 # ==========================================
@@ -319,13 +320,12 @@ class TalentNakedDefense3(BasePassive):
     description = "5.7 Еще -0.25 к двум резистам без брони."
     is_active_ability = False
 
+    def on_apply_resists(self, unit, **kwargs):
+        _lower_resists(unit, "slash", "pierce")
+
     def on_combat_start(self, unit, log_func, **kwargs):
-        if not unit.armor_name or unit.armor_name.lower() in ["none", "нет"]:
-            unit.hp_resists.slash = max(0.5, unit.hp_resists.slash - 0.25)
-            unit.hp_resists.pierce = max(0.5, unit.hp_resists.pierce - 0.25)  # Другой тип для разнообразия
-            if log_func: log_func(f"🛡️ **{self.name}**: Резисты Slash/Pierce снижены на 0.25")
-            logger.log(f"🛡️ Naked Defense 3: Reduced Slash/Pierce resist by 0.25 for {unit.name}", LogLevel.VERBOSE,
-                       "Talent")
+        if not worn_armor(unit.armor_id) and log_func:
+            log_func(f"🛡️ **{self.name}**: Резисты Slash/Pierce снижены на 0.25")
 
 
 # ==========================================

@@ -18,7 +18,7 @@ class UnitRPGMixin:
     # Базовые (свои) сопротивления, действуют без брони
     base_hp_resists: Resistances = field(default_factory=lambda: Resistances())
     base_stagger_resists: Resistances = field(default_factory=lambda: Resistances())
-    # Действующие: от надетой брони, а без неё базовые. Таланты могут менять их в бою
+    # Действующие: от надетой брони, а без неё базовые. Считаются в apply_resists при каждом пересчёте
     hp_resists: Resistances = field(default_factory=lambda: Resistances())
     stagger_resists: Resistances = field(default_factory=lambda: Resistances())
 
@@ -43,8 +43,9 @@ class UnitRPGMixin:
     level_rolls: Dict[str, Dict[str, int]] = field(default_factory=dict)
 
     def apply_resists(self):
-        """Ставит действующие сопротивления: надетая броня важнее базовых."""
+        """Ставит действующие сопротивления: надетая броня важнее базовых, затем поправки талантов."""
         armor = worn_armor(self.armor_id)
         for kind in ("hp_resists", "stagger_resists"):
             source = getattr(armor, kind) if armor else getattr(self, f"base_{kind}").to_dict()
             setattr(self, kind, Resistances.from_dict(source))
+        self.trigger_mechanics("on_apply_resists", self)

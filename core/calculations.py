@@ -44,6 +44,8 @@ def recalculate_unit_stats(unit):
     calculate_speed_dice(unit, skills["speed"], mods)
     calculate_pools(unit, attrs, skills, mods)
 
+    unit.apply_resists()
+
     # 6. Финализация
     finalize_state(unit, mods)
 
