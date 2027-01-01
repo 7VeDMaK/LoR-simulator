@@ -3,6 +3,7 @@ import json
 import os
 
 from core.logging import logger, LogLevel  # [LOG] Импорт логгера
+from core.unit import unit_history
 from core.unit.naming import unique_unit_name
 from core.unit.unit import Unit
 
@@ -27,6 +28,11 @@ class UnitLibrary:
     @classmethod
     def _path_for(cls, unit_name: str) -> str:
         return os.path.join(cls.DATA_PATH, f"{cls._safe_name(unit_name)}.json")
+
+    @classmethod
+    def path_of(cls, unit_name: str) -> str:
+        """Файл персонажа: тот, из которого он загружен, либо новый по имени."""
+        return cls._files.get(unit_name) or cls._path_for(unit_name)
 
     @staticmethod
     def _same_path(a: str, b: str) -> bool:
@@ -86,7 +92,8 @@ class UnitLibrary:
             os.makedirs(cls.DATA_PATH, exist_ok=True)
 
         # Персонаж сохраняется туда же, откуда загружен
-        path = cls._files.get(unit.name) or cls._path_for(unit.name)
+        path = cls.path_of(unit.name)
+        unit_history.sync(path)  # Сначала фиксируем правки, сделанные в файле мимо приложения
 
         try:
             with open(path, 'w', encoding='utf-8') as f:
@@ -95,6 +102,7 @@ class UnitLibrary:
             # Обновляем кэш
             cls._roster[unit.name] = unit
             cls._files[unit.name] = path
+            unit_history.sync(path, unit_history.SOURCE_APP)
             return True
         except Exception as e:
             logger.log(f"Error saving unit {unit.name}: {e}", LogLevel.NORMAL, "System")
@@ -116,9 +124,12 @@ class UnitLibrary:
         if os.path.exists(new_path) and not cls._same_path(old_path, new_path):
             return False
 
+        unit_history.sync(old_path)
+        unit_history.move(old_path, new_path)
         unit.name = new_name
         if not cls.save_unit(unit):
             unit.name = old_name
+            unit_history.move(new_path, old_path)
             return False
 
         cls._roster.pop(old_name, None)
@@ -140,6 +151,7 @@ class UnitLibrary:
         if os.path.exists(path):
             try:
                 os.remove(path)
+                unit_history.retire(path)
                 logger.log(f"🗑️ Deleted unit file: {path}", LogLevel.NORMAL, "System")
                 return True
             except Exception as e:

@@ -15,6 +15,7 @@ from ui.profile_new.tabs.equipment import render_equipment_tab
 from ui.profile_new.tabs.talents import render_talents_tab
 from ui.profile_new.tabs.stats import render_stats_tab
 from ui.profile_new.tabs.visuals import render_visuals_tab
+from ui.profile_new.tabs.history import render_history_tab
 
 
 def render_profile_page_v2():
@@ -63,7 +64,8 @@ def render_profile_page_v2():
             "🧬 Пассивки",
             "🌟 Таланты",
             "📊 Параметры",
-            "📝 Инфо"
+            "📝 Инфо",
+            "📜 Журнал"
         ])
 
         with tabs[0]: render_build_tab(unit, is_edit_mode)
@@ -72,3 +74,4 @@ def render_profile_page_v2():
         with tabs[3]: render_talents_tab(unit, is_edit_mode)
         with tabs[4]: render_stats_tab(unit, is_edit_mode, u_key)
         with tabs[5]: render_visuals_tab(unit, is_edit_mode)
+        with tabs[6]: render_history_tab(unit, is_edit_mode)

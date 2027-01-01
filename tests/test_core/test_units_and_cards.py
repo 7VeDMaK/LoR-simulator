@@ -62,7 +62,7 @@ class TestUnitLibrary(TempDirCase):
         self.write(".json", {"name": ""})
         unit = UnitLibrary.load_all()[UNNAMED]
         self.assertTrue(UnitLibrary.rename_unit(unit, "Юэ"))
-        self.assertEqual(os.listdir(self.dir), ["Юэ.json"])
+        self.assertEqual([f for f in os.listdir(self.dir) if f.endswith(".json")], ["Юэ.json"])
 
     def test_empty_name_is_not_saved(self):
         self.assertFalse(UnitLibrary.save_unit(Unit(name=" ")))
