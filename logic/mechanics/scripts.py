@@ -58,9 +58,15 @@ def trigger_dice_use(*contexts):
             ctx.source.trigger_mechanics("on_dice_use", ctx)
 
 
+def trigger_clash(*contexts):
+    """Событие On Clash: кости столкнулись, исход ещё не определён. Срабатывает у обеих сторон."""
+    for ctx in contexts:
+        handle_clash_outcome("on_clash", ctx)
+
+
 def handle_clash_outcome(trigger, ctx: RollContext):
     """
-    Обрабатывает on_clash_win / on_clash_lose.
+    Обрабатывает on_clash / on_clash_win / on_clash_lose.
     Делегирует выполнение unit.trigger_mechanics для всех эффектов персонажа
     и запускает скрипты карты.
     """

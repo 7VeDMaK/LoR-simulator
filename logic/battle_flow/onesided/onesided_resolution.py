@@ -1,6 +1,6 @@
 from core.enums import DiceType
 from core.logging import logger, LogLevel
-from logic.mechanics.scripts import trigger_dice_use
+from logic.mechanics.scripts import trigger_clash, trigger_dice_use
 
 
 def resolve_counter_clash(engine, source, target, die_atk, die_cnt, adv_atk):
@@ -18,6 +18,7 @@ def resolve_counter_clash(engine, source, target, die_atk, die_cnt, adv_atk):
     # Связываем их для проверки эффектов "On Clash"
     ctx_atk.opponent_ctx = ctx_cnt
     ctx_cnt.opponent_ctx = ctx_atk
+    trigger_clash(ctx_atk, ctx_cnt)
 
     val_atk = ctx_atk.final_value
     val_cnt = ctx_cnt.final_value
@@ -99,6 +100,7 @@ def resolve_passive_defense(engine, source, target, die_atk, die_def, adv_atk, a
 
     ctx_atk.opponent_ctx = ctx_def
     ctx_def.opponent_ctx = ctx_atk
+    trigger_clash(ctx_atk, ctx_def)
 
     val_atk = ctx_atk.final_value
     val_def = ctx_def.final_value

@@ -185,6 +185,8 @@ def finish_round_logic():
 
 def reset_game():
     l_team, r_team = get_teams()
+    for team in (l_team, r_team):
+        team[:] = [u for u in team if not u.memory.get("is_summoned")]
     all_units = l_team + r_team
 
     for u in all_units:

@@ -46,6 +46,8 @@ def apply_axis_team_buff(ctx: 'RollContext', params: dict):
 def summon_ally(ctx: 'RollContext', params: dict):
     """
     Призывает копию юнита из библиотеки (Roster) на сторону кастующего.
+    "unique": true - в команде может быть только один такой юнит: живой не дублируется,
+    а погибшего новый заменяет на его месте.
     """
     source = ctx.source
     unit_name = params.get("unit_name")
@@ -63,8 +65,19 @@ def summon_ally(ctx: 'RollContext', params: dict):
 
     if target_team_list is None: return
 
+    replace_idx = None
+    if params.get("unique"):
+        for i, member in enumerate(target_team_list):
+            if member.name != unit_name and not member.name.startswith(f"{unit_name} ("):
+                continue
+            if not member.is_dead():
+                if ctx.log is not None: ctx.log.append(f"🚫 Summon: {member.name} уже на поле")
+                logger.log(f"🚫 Summon skipped for {source.name}: {member.name} is alive", LogLevel.NORMAL, "Summon")
+                return
+            replace_idx = i
+
     # Лимит на команду (5 юнитов)
-    if len(target_team_list) >= 5:
+    if replace_idx is None and len(target_team_list) >= 5:
         if ctx.log is not None: ctx.log.append("🚫 Summon Failed: Team Full")
         logger.log(f"🚫 Summon failed for {source.name}: Team is full", LogLevel.NORMAL, "Summon")
         return
@@ -100,8 +113,13 @@ def summon_ally(ctx: 'RollContext', params: dict):
         'stagger': new_unit.max_stagger
     }
 
-    # 4. Добавляем в команду
-    target_team_list.append(new_unit)
+    new_unit.memory['is_summoned'] = True  # При сбросе боя призванные уходят
+
+    # 4. Добавляем в команду (погибшего заменяем на месте, чтобы не сбить индексы целей)
+    if replace_idx is None:
+        target_team_list.append(new_unit)
+    else:
+        target_team_list[replace_idx] = new_unit
 
     msg = f"🤖 **Summon**: {new_unit.name} прибыл!"
     if ctx.log is not None: ctx.log.append(msg)

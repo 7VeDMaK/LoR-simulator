@@ -134,6 +134,8 @@ def unity_chain_reaction(ctx: 'RollContext', params: dict):
     Unity: Реализует механику цепной реакции.
     1. Добавляет в текущую карту все кубики, сохраненные в цепи ранее в этом ходу.
     2. Сохраняет первый "родной" кубик этой карты в цепь для следующих карт.
+       Если в params есть "share_die" (описание кубика как в JSON карты), в цепь идёт он.
+    Цепь хранится словарями, чтобы переживать сохранение посреди хода.
     """
     unit = ctx.source
     card = unit.current_card
@@ -147,15 +149,16 @@ def unity_chain_reaction(ctx: 'RollContext', params: dict):
     # 1. ЗАПОМИНАЕМ РОДНОЙ КУБИК (До модификаций)
     # Берем первый кубик карты как "вклад" в общее дело.
     # Важно сделать глубокую копию сейчас, пока мы не добавили в начало чужие кубики.
-    original_die = card.dice_list[0]
-    die_to_store = copy.deepcopy(original_die)
+    die_to_store = params.get("share_die") or card.dice_list[0].to_dict()
+    die_to_store = copy.deepcopy(die_to_store)
 
     # 2. ЗАБИРАЕМ КУБИКИ ИЗ ПАМЯТИ (Наследие)
     chain_dice = unit.memory["unity_chain"]
 
     if chain_dice:
         # Создаем копии накопленных кубиков
-        inherited_dice = [copy.deepcopy(d) for d in chain_dice]
+        # (в старых сохранениях вместо кубиков лежат строки, их пропускаем)
+        inherited_dice = [Dice.from_dict(copy.deepcopy(d)) for d in chain_dice if isinstance(d, dict)]
 
         # Вставляем их в НАЧАЛО списка кубиков карты
         # Теперь порядок: [Наследие А], [Наследие Б], [Родной куб], [Родной куб 2]...

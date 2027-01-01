@@ -51,7 +51,7 @@ def render_card_info(unit, slot):
 
                 bonus += unit.get_status("attack_power_up")
                 bonus += unit.get_status("power_up")
-                bonus -= unit.get_status("weakness")
+                bonus -= unit.get_status("attack_power_down")
 
                 wid = unit.weapon_id
                 if wid and wid in WEAPON_REGISTRY:

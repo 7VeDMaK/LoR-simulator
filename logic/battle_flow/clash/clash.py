@@ -4,7 +4,7 @@ from logic.battle_flow.clash.clash_one_sided import handle_one_sided_exchange
 from logic.battle_flow.clash.clash_resolution import resolve_clash_round
 from logic.battle_flow.clash.clash_setup import setup_clash_parameters
 from logic.battle_flow.clash.clash_state import ClashParticipantState
-from logic.mechanics.scripts import trigger_dice_use
+from logic.mechanics.scripts import trigger_clash, trigger_dice_use
 
 
 def process_clash(engine, attacker, defender, round_label, is_left, spd_a, spd_d, intent_a=True, intent_d=True):
@@ -70,6 +70,7 @@ def process_clash(engine, attacker, defender, round_label, is_left, spd_a, spd_d
         if ctx_a and ctx_d:
             ctx_a.opponent_ctx = ctx_d
             ctx_d.opponent_ctx = ctx_a
+            trigger_clash(ctx_a, ctx_d)
 
         # Логи
         detail_logs = []
