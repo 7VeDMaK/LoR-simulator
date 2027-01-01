@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import List, Dict
 
-from core.resistances import Resistances
+from core.resistances import Resistances, worn_armor
 
 
 @dataclass
@@ -15,6 +15,10 @@ class UnitRPGMixin:
     armor_id: str = "standard_fixer_suit"
     weapon_id: str = "none"
 
+    # Базовые (свои) сопротивления, действуют без брони
+    base_hp_resists: Resistances = field(default_factory=lambda: Resistances())
+    base_stagger_resists: Resistances = field(default_factory=lambda: Resistances())
+    # Действующие: от надетой брони, а без неё базовые. Таланты могут менять их в бою
     hp_resists: Resistances = field(default_factory=lambda: Resistances())
     stagger_resists: Resistances = field(default_factory=lambda: Resistances())
 
@@ -37,3 +41,10 @@ class UnitRPGMixin:
     passives: List[str] = field(default_factory=list)
     talents: List[str] = field(default_factory=list)
     level_rolls: Dict[str, Dict[str, int]] = field(default_factory=dict)
+
+    def apply_resists(self):
+        """Ставит действующие сопротивления: надетая броня важнее базовых."""
+        armor = worn_armor(self.armor_id)
+        for kind in ("hp_resists", "stagger_resists"):
+            source = getattr(armor, kind) if armor else getattr(self, f"base_{kind}").to_dict()
+            setattr(self, kind, Resistances.from_dict(source))

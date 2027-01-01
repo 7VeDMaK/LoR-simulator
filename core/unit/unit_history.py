@@ -13,6 +13,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 from core.logging import logger, LogLevel
+from core.resistances import own_resists
 
 HISTORY_DIR = "history"
 MERGE_WINDOW = timedelta(minutes=10)  # Серия кликов «+1» по одному числу становится одной записью
@@ -68,9 +69,10 @@ def _numbers(data: dict) -> dict:
     for group, unit in (("pct_mods", "%"), ("flat_mods", "ед.")):
         for key, value in data.get(group, {}).items():
             out[f"{group}.{key}"] = [STATS, f"{MOD_NAMES.get(key, key)}, {unit}", value]
-    for group, label in (("hp_resists", "Сопротивление HP"), ("stagger_resists", "Сопротивление выдержки")):
-        for key, value in defense.get(group, {}).items():
-            out[f"{group}.{key}"] = [GEAR, f"{label}, {DAMAGE_NAMES.get(key, key)}", value]
+    for group, label in (("hp_resists", "Базовое сопротивление HP"),
+                         ("stagger_resists", "Базовое сопротивление выдержки")):
+        for key, value in own_resists(defense, group).items():
+            out[f"base_{group}.{key}"] = [GEAR, f"{label}, {DAMAGE_NAMES.get(key, key)}", value]
     for level, roll in data.get("level_rolls", {}).items():
         text = f"HP {roll.get('hp', 0)}, SP {roll.get('sp', 0)}" if isinstance(roll, dict) else str(roll)
         out[f"level_rolls.{level}"] = [PROGRESS, f"Бросок за уровень {level}", text]
@@ -210,6 +212,9 @@ def compare(old: dict, new: dict) -> list:
         b = new["numbers"].get(key, [None] * 3)[2]
         # Новый навык в игре появляется у всех нулём, это не изменение персонажа
         if a == b or (not a and not b):
+            continue
+        # Первые журналы хранили действующие сопротивления под другим ключом
+        if "resists." in key and (a is None or b is None):
             continue
         add(category, _number_text(label, a, b), _direction(key, a, b), key=key, label=label, old=a, new=b)
 

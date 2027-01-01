@@ -6,6 +6,33 @@ from logic.armor_definitions import ARMOR_REGISTRY
 from logic.character_changing.augmentations.augmentations import AUGMENTATION_REGISTRY
 
 
+def _render_base_resists(unit, is_edit_mode: bool, worn: bool):
+    """Свои сопротивления персонажа. Действуют, пока броня не надета."""
+    note = "сейчас действует броня" if worn else "сейчас действуют"
+    names = {"slash": "🗡️ Slash", "pierce": "🏹 Pierce", "blunt": "🔨 Blunt"}
+    rows = ((unit.base_hp_resists, "HP"), (unit.base_stagger_resists, "Stagger"))
+
+    if not is_edit_mode:
+        for resists, label in rows:
+            values = ", ".join(f"{names[k]} ×{v:.2f}" for k, v in resists.to_dict().items())
+            st.caption(f"Базовые сопротивления {label} ({note}): {values}")
+        return
+
+    st.caption(f"Базовые сопротивления ({note})")
+    changed = False
+    for resists, label in rows:
+        for col, (key, value) in zip(st.columns(3), resists.to_dict().items()):
+            new_value = round(col.number_input(f"{names[key]} {label}", value=round(float(value), 2), min_value=0.0,
+                                               step=0.1, key=f"base_res_{label}_{key}_{unit.name}"), 2)
+            if new_value != round(float(value), 2):
+                setattr(resists, key, new_value)
+                changed = True
+    if changed:
+        unit.apply_resists()
+        UnitLibrary.save_unit(unit)
+        st.rerun()
+
+
 def render_equipment_tab(unit, is_edit_mode: bool):
     """
     Вкладка Снаряжения: Оружие, Броня, Аугментации.
@@ -99,7 +126,7 @@ def render_equipment_tab(unit, is_edit_mode: bool):
 
             # Отображение резистов брони
             st.caption("HP Resists:")
-            for dtype, val in armor_obj.hp_resists.items():
+            for dtype, val in unit.hp_resists.to_dict().items():
                 color = "#4ade80" if val < 1.0 else "#f87171" if val > 1.0 else "white"
                 st.markdown(f"<span style='color:{color}'>×{val:.2f}</span> {dtype.capitalize()}", unsafe_allow_html=True)
 
@@ -126,14 +153,8 @@ def render_equipment_tab(unit, is_edit_mode: bool):
                 unit.armor_id = new_armor_id
                 unit.armor_name = ARMOR_REGISTRY[new_armor_id].name
                 
-                # Применяем резисты из брони
-                armor = ARMOR_REGISTRY[new_armor_id]
-                unit.hp_resists.slash = armor.hp_resists["slash"]
-                unit.hp_resists.pierce = armor.hp_resists["pierce"]
-                unit.hp_resists.blunt = armor.hp_resists["blunt"]
-                unit.stagger_resists.slash = armor.stagger_resists["slash"]
-                unit.stagger_resists.pierce = armor.stagger_resists["pierce"]
-                unit.stagger_resists.blunt = armor.stagger_resists["blunt"]
+                # Надетая броня важнее базовых сопротивлений
+                unit.apply_resists()
                 
                 unit.recalculate_stats()
                 UnitLibrary.save_unit(unit)
@@ -157,11 +178,13 @@ def render_equipment_tab(unit, is_edit_mode: bool):
             # Показываем резисты
             st.caption("Сопротивления (HP Resistances)")
             r1, r2, r3 = st.columns(3)
-            for i, (dtype, val) in enumerate(armor_obj.hp_resists.items()):
+            for i, (dtype, val) in enumerate(unit.hp_resists.to_dict().items()):
                 col = [r1, r2, r3][i]
                 emoji = ["🗡️", "🏹", "🔨"][i]
                 color = "#4ade80" if val < 1.0 else "#f87171" if val > 1.0 else "white"
                 col.markdown(f"{emoji} {dtype.capitalize()}: <span style='color:{color}'><b>×{val:.2f}</b></span>", unsafe_allow_html=True)
+
+    _render_base_resists(unit, is_edit_mode, worn=current_armor_id != "none")
 
     st.divider()
 

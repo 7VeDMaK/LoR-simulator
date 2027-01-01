@@ -3,7 +3,7 @@ import json
 
 # Для type hinting
 from core.dice import Dice
-from core.resistances import Resistances
+from core.resistances import Resistances, own_resists
 
 
 def _load_dice(raw) -> list:
@@ -103,6 +103,8 @@ class UnitSerializationMixin:
             "defense": {
                 "armor_name": self.armor_name, "armor_type": self.armor_type,
                 "armor_id": getattr(self, 'armor_id', 'none'),
+                "base_hp_resists": self.base_hp_resists.to_dict(),
+                "base_stagger_resists": self.base_stagger_resists.to_dict(),
                 "hp_resists": self.hp_resists.to_dict(),
                 "stagger_resists": self.stagger_resists.to_dict(),
                 "weapon_id": self.weapon_id,
@@ -168,22 +170,17 @@ class UnitSerializationMixin:
         u.armor_id = defense.get("armor_id", "none")
         u.armor_name = defense.get("armor_name", "Suit")
         u.armor_type = defense.get("armor_type", "Medium")
-        u.hp_resists = Resistances.from_dict(defense.get("hp_resists", {}))
-        u.stagger_resists = Resistances.from_dict(defense.get("stagger_resists", {}))
+        u.base_hp_resists = Resistances.from_dict(own_resists(defense, "hp_resists"))
+        u.base_stagger_resists = Resistances.from_dict(own_resists(defense, "stagger_resists"))
+        u.apply_resists()
         u.weapon_id = defense.get("weapon_id", "none")
 
-        # Применяем реестр брони поверх загруженных данных
+        # Название и пассивка надетой брони
         try:
             from logic.armor_definitions import ARMOR_REGISTRY
             if u.armor_id and u.armor_id in ARMOR_REGISTRY:
                 armor = ARMOR_REGISTRY[u.armor_id]
                 u.armor_name = armor.name
-                u.hp_resists.slash = armor.hp_resists["slash"]
-                u.hp_resists.pierce = armor.hp_resists["pierce"]
-                u.hp_resists.blunt = armor.hp_resists["blunt"]
-                u.stagger_resists.slash = armor.stagger_resists["slash"]
-                u.stagger_resists.pierce = armor.stagger_resists["pierce"]
-                u.stagger_resists.blunt = armor.stagger_resists["blunt"]
 
                 # [FIX] Теперь это сработает корректно, т.к. u.passives уже загружен
                 if getattr(armor, 'passive_id', None) and armor.passive_id not in u.passives:
