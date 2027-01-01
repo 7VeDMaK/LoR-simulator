@@ -20,7 +20,7 @@ from ui.profile_new.tabs.visuals import render_visuals_tab
 def render_profile_page_v2():
     # 1. Init Roster
     if 'roster' not in st.session_state or not st.session_state['roster']:
-        st.session_state['roster'] = UnitLibrary.load_all() or {"New Unit": Unit("New Unit")}
+        st.session_state['roster'] = UnitLibrary.load_all() or {"New Unit": Unit(name="New Unit")}
 
     roster = st.session_state['roster']
 

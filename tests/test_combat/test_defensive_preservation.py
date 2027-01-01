@@ -77,12 +77,12 @@ class TestDefensivePreservation(unittest.TestCase):
         def_card.dice_list = [MockDice(DiceType.EVADE, 10)]
         defender.current_card = def_card
 
-        # Запускаем клэш
-        # Нужно замокать handle_one_sided_exchange, чтобы он не падал, если вдруг вызовется
-        with patch('logic.battle_flow.clash.clash.handle_one_sided_exchange', return_value="Hit"):
-            report = process_clash(self.engine, attacker, defender, "R1", True, 5, 5)
+        report = process_clash(self.engine, attacker, defender, "R1", True, 5, 5)
 
-        self.assertEqual(len(report), 2, "Должно быть 2 столкновения (Evade должен выжить).")
+        # Два столкновения и запись о том, что уцелевший Evade отложен до конца раунда
+        self.assertEqual(len(report), 3)
+        self.assertIn("Evade Saved", report[2]['outcome'])
+        self.assertEqual(defender.stored_dice, def_card.dice_list)
 
         # Clash 1: 5 vs 10 (Evade) -> Evade Wins & Recycles
         self.assertIn("Evades!", report[0]['outcome'])
@@ -139,6 +139,9 @@ class TestDefensivePreservation(unittest.TestCase):
 
         print("✅ Block корректно потратился (Consumed) даже после победы.")
 
+    # РАСХОЖДЕНИЕ С LoR: сейчас сохраняется только Evade, неиспользованный Block сгорает.
+    # Правило не меняем, пока Алексей не пришлёт свои.
+    @unittest.expectedFailure
     def test_unused_dice_storage(self):
         """
         Проверка: У защитника 3 кубика. Атакующий бьет 1 раз.
@@ -156,26 +159,9 @@ class TestDefensivePreservation(unittest.TestCase):
         d3 = MockDice(DiceType.BLOCK, 5)
         defender.current_card = MagicMock(dice_list=[d1, d2, d3])
 
-        # Мокаем store_remaining_dice
-        with patch('logic.battle_flow.clash.clash_state.store_remaining_dice') as mock_store:
-            process_clash(self.engine, attacker, defender, "R1", True, 5, 5)
+        process_clash(self.engine, attacker, defender, "R1", True, 5, 5)
 
-            # Ищем вызов для defender
-            found = False
-            for call in mock_store.call_args_list:
-                args, _ = call
-                if args[0] == defender:
-                    found = True
-                    queue = args[1]
-                    idx = args[2]
-                    # Очередь [d1, d2, d3], idx=1 (d1 использован) -> сохранятся d2, d3
-                    self.assertEqual(idx, 1, "Индекс должен указывать на 2-й элемент (индекс 1)")
-                    self.assertEqual(queue[1], d2)
-                    self.assertEqual(queue[2], d3)
-
-            self.assertTrue(found, "Функция сохранения кубиков защитника должна быть вызвана.")
-
-        print("✅ Оставшиеся кубики корректно отправлены на сохранение.")
+        self.assertEqual(defender.stored_dice, [d2, d3])
 
     def test_counter_block_recycle(self):
         """

@@ -13,6 +13,7 @@ CARDS_DIR = "data/cards"
 class Library:
     _cards = {}  # {id: Card}
     _sources = {}  # {id: filename}
+    duplicate_ids = {}  # {id: [файлы]} карты с повторяющимся id, действует последняя
 
     @classmethod
     def register(cls, card: Card):
@@ -66,13 +67,15 @@ class Library:
         """Полная перезагрузка всех карт."""
         cls._cards.clear()
         cls._sources.clear()
+        cls.duplicate_ids = {}
 
         if not os.path.exists(path):
             os.makedirs(path, exist_ok=True)
             return
 
         if os.path.isdir(path):
-            files = glob.glob(os.path.join(path, "*.json"))
+            # Порядок фиксирован: при одинаковых id действует карта из последнего файла
+            files = sorted(glob.glob(os.path.join(path, "*.json")), key=lambda p: os.path.basename(p).lower())
             for filepath in files:
                 cls._load_single_file(filepath)
         else:
@@ -94,6 +97,8 @@ class Library:
 
             for card_data in cards_list:
                 card = Card.from_dict(card_data)
+                if card.id in cls._sources:
+                    cls.duplicate_ids.setdefault(card.id, [cls._sources[card.id]]).append(filename)
                 cls.register(card)
                 if card.id:
                     cls._sources[card.id] = filename
@@ -123,8 +128,9 @@ class Library:
         card_dict = card.to_dict()
         found = False
 
-        for i, existing in enumerate(current_data["cards"]):
-            if existing.get("id") == card.id:
+        # С конца: если id в файле повторяется, действует последняя карта
+        for i in range(len(current_data["cards"]) - 1, -1, -1):
+            if current_data["cards"][i].get("id") == card.id:
                 current_data["cards"][i] = card_dict
                 found = True
                 break
@@ -138,10 +144,31 @@ class Library:
 
             logger.log(f"💾 Card '{card.name}' saved to {filename}", LogLevel.NORMAL, "System")
 
+            # Перенос в другой пак: старая копия с тем же id только мешала бы
+            old_source = cls._sources.get(card.id)
+            if old_source and old_source != filename:
+                cls._remove_from_file(card.id, old_source)
+
             cls.register(card)
             cls._sources[card.id] = filename
         except Exception as e:
             logger.log(f"Error saving card: {e}", LogLevel.NORMAL, "System")
+
+    @staticmethod
+    def _remove_from_file(card_id: str, filename: str):
+        """Убирает карту из файла, откуда её перенесли."""
+        filepath = os.path.join(CARDS_DIR, filename)
+        with open(filepath, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        cards = data.get("cards", []) if isinstance(data, dict) else data
+        kept = [c for c in cards if c.get("id") != card_id]
+        if len(kept) == len(cards): return
+        if isinstance(data, dict):
+            data["cards"] = kept
+        else:
+            data = kept
+        with open(filepath, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
 
     @classmethod
     def delete_card(cls, card_id):

@@ -22,6 +22,7 @@ class TestComplexCombatPriorities(unittest.TestCase):
             u.is_staggered.return_value = False
             u.card_cooldowns = {}
             u.deck = []
+            u.counter_dice = []
             return u
 
         self.unit_a = create_live_mock_unit("Unit_Melee")

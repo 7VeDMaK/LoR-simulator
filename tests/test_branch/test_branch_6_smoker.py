@@ -68,7 +68,7 @@ class TestBranch6Smoker(unittest.TestCase):
         # Даем 2 дыма (нужно 4 для Силы)
         self.unit.add_status("smoke", 2)
 
-        result = talent.activate(self.unit, self.log_func, choice_key="str")
+        result = talent.activate(self.unit, self.log_func, choice_key="4 Дыма -> +1 Сила")
 
         self.assertFalse(result, "Не должно активироваться при нехватке ресурсов")
         self.unit.remove_status.assert_not_called()  # Дым не должен списаться
@@ -79,7 +79,7 @@ class TestBranch6Smoker(unittest.TestCase):
         # Даем 10 дыма
         self.unit.add_status("smoke", 10)
 
-        result = talent.activate(self.unit, self.log_func, choice_key="str")
+        result = talent.activate(self.unit, self.log_func, choice_key="4 Дыма -> +1 Сила")
 
         self.assertTrue(result, "Активация должна пройти успешно")
 
@@ -95,7 +95,7 @@ class TestBranch6Smoker(unittest.TestCase):
         talent = TalentSmokeUniversality()
         self.unit.add_status("smoke", 5)
 
-        result = talent.activate(self.unit, self.log_func, choice_key="self")
+        result = talent.activate(self.unit, self.log_func, choice_key="3 Дыма -> +5 Самообладания")
 
         self.assertTrue(result)
 

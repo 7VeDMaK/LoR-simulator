@@ -1,3 +1,4 @@
+from core.unit.naming import ensure_unique_names
 from core.unit.unit import Unit
 from logic.state.action_serializer import ActionSerializer
 
@@ -22,6 +23,7 @@ class SnapshotRestorer:
             except Exception as e:
                 print(f"Error restoring right: {e}")
 
+        ensure_unique_names(team_left + team_right)
         return team_left, team_right
 
     @staticmethod

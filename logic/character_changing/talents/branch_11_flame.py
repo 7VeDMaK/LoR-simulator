@@ -271,7 +271,7 @@ class TalentIfrit(BasePassive):
     )
     is_active_ability = False
 
-    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0) -> int:
+    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0, **kwargs) -> int:
         """
         При получении урона от Горения: восстанавливаем часть Выдержки (stagger)
         и, при наличии временной иммунизации, поглощаем урон.
@@ -392,7 +392,7 @@ class TalentBurnMeDown(BasePassive):
         logger.log(f"🔥 Burn Me Down activated for {unit.name}", LogLevel.NORMAL, "Talent")
         return True
 
-    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0) -> int:
+    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0, **kwargs) -> int:
         """
         Уменьшает входящий урон от Горения вдвое.
         """

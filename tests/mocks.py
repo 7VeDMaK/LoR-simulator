@@ -90,7 +90,7 @@ class MockUnit:
             new_val = max(0, current - amount)
         self.statuses[status_id] = new_val
 
-    def heal_hp(self, amount):
+    def heal_hp(self, amount, source=None, **kwargs):
         old_hp = self.current_hp
         self.current_hp = min(self.max_hp, self.current_hp + amount)
         return self.current_hp - old_hp

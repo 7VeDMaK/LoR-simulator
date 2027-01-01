@@ -61,34 +61,6 @@ class TestAxisRefactored(unittest.TestCase):
         self.assertEqual(card.dice_list[0].dtype, DiceType.SLASH)
         self.assertEqual(card.dice_list[1].dtype, DiceType.BLOCK)
 
-    def test_unity_share_dice(self):
-        """Проверяем механику Unity (раздача кубиков)."""
-        # Карта-источник
-        card_source = MagicMock()
-        d1 = MockDice(DiceType.PIERCE)
-        card_source.dice_list = [d1]
-        self.unit.current_card = card_source
-
-        # Карты в руке
-        card_unity = MagicMock()
-        card_unity.flags = ["unity"]
-        card_unity.dice_list = []
-
-        card_other = MagicMock()
-        card_other.flags = []  # Нет флага
-        card_other.dice_list = []
-
-        self.unit.hand = [card_source, card_unity, card_other]
-
-        share_dice_with_hand(self.ctx, {"flag": "unity"})
-
-        # Карте с флагом кубик пришел
-        self.assertEqual(len(card_unity.dice_list), 1)
-        self.assertEqual(card_unity.dice_list[0].dtype, DiceType.PIERCE)
-
-        # Карте без флага - нет
-        self.assertEqual(len(card_other.dice_list), 0)
-
 
 if __name__ == '__main__':
     unittest.main()

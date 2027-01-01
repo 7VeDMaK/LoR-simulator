@@ -25,7 +25,7 @@ def create_character_from_template(template, roster):
         name = f"{base_name} {len(roster) + 1}_{cnt}"
         cnt += 1
 
-    u = Unit(name)
+    u = Unit(name=name)
     u.level = template["level"]
     u.rank = 9 - template["tier"]
     u.unit_type = UnitType.MOB.value if template["tier"] > 0 else UnitType.PLAYER.value
@@ -87,19 +87,17 @@ def rename_unit_callback(unit, input_key):
         # Возвращаем старое имя в input (визуально сбросится при реране)
         return
 
-    # 1. Удаляем старый файл и запись
-    UnitLibrary.delete_unit(old_name)
-    if old_name in roster:
-        del roster[old_name]
+    # 1. Сохраняем под новым именем и удаляем старый файл
+    new_name = new_name.strip()
+    if not UnitLibrary.rename_unit(unit, new_name):
+        st.toast(f"Не удалось переименовать в '{new_name}': имя занято или не подходит.", icon="⚠️")
+        return
 
-    # 2. Обновляем имя в объекте
-    unit.name = new_name
-
-    # 3. Сохраняем новый файл и добавляем в словарь
+    # 2. Обновляем словарь
+    roster.pop(old_name, None)
     roster[new_name] = unit
-    UnitLibrary.save_unit(unit)
 
-    # 4. Обновляем сессию (Теперь это безопасно!)
+    # 3. Обновляем сессию (Теперь это безопасно!)
     st.session_state["profile_selected_unit"] = new_name
     st.toast(f"Переименовано в {new_name}", icon="✏️")
 
@@ -114,7 +112,7 @@ def render_header(roster):
 
         if st.button("Крыса (Пустой)", width='stretch'):
             n = f"Unit_{len(roster) + 1}"
-            u = Unit(n)
+            u = Unit(name=n)
             u.unit_type = UnitType.FIXER.value
             roster[n] = u
             UnitLibrary.save_unit(u)

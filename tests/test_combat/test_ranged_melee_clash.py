@@ -21,6 +21,7 @@ class TestClashInteractions(unittest.TestCase):
             u.is_staggered.return_value = False
             # [FIX] Инициализируем словарь кулдаунов для executor.py
             u.card_cooldowns = {}
+            u.counter_dice = []
             return u
 
         self.unit_a = create_live_mock_unit("Melee_A")

@@ -12,6 +12,10 @@ from logic.character_changing.passives.equipment_passives import PassiveDragonSl
 
 # Расширяем MockUnit, чтобы он соответствовал ожиданиям кода пассивки
 class DragonSlayerMockUnit(MockUnit):
+    def recalculate_stats(self):
+        """Пассивка берёт итоговые статы из modifiers."""
+        self.modifiers = {k: {"flat": v} for k, v in self.stats.items()}
+
     @property
     def hp(self):
         return self.current_hp
@@ -32,7 +36,8 @@ class TestDragonSlayer(unittest.TestCase):
         self.unit.attributes = {"strength": 0, "endurance": 0}
 
         self.target = MockUnit(name="Eclipse Demon")
-        self.target.resistances = {"slash": 0.5, "blunt": 1.5}
+        self.target.hp_resists.slash = 0.5
+        self.target.hp_resists.blunt = 1.5
 
     def test_weight_mechanic_combined_stats(self):
         """Проверка суммирования Силы и Стойкости (strength + endurance)."""

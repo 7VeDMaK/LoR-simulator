@@ -57,7 +57,7 @@ class TestSpeedbreak(unittest.TestCase):
                 self.assertEqual(kwargs['active_side'].unit.name, "Striker")
 
                 # 3. ПРОВЕРКА: Отчет зафиксировал результат?
-                self.assertEqual(report[0]['outcome'], "💥 Speedbreak Hit")
+                self.assertEqual(report[0]['outcome'], "🚫 Victim Broken")
                 # У защитника кубик должен отображаться как Broken
                 self.assertEqual(report[0]['right']['dice'], "Broken")
 

@@ -6,6 +6,11 @@ from core.dice import Dice
 from core.resistances import Resistances
 
 
+def _load_dice(raw) -> list:
+    """В старых файлах вместо списка кубиков хранилось число."""
+    return [Dice.from_dict(d) for d in raw] if isinstance(raw, list) else []
+
+
 class UnitSerializationMixin:
     """
     Методы сохранения и загрузки состояния юнита.
@@ -67,8 +72,8 @@ class UnitSerializationMixin:
         raw_slots = state.get("active_slots", [])
         self.active_slots = [self._deserialize_slot(s) for s in raw_slots] if raw_slots else []
 
-        self.stored_dice = [Dice.from_dict(d) for d in state.get("stored_dice", [])]
-        self.counter_dice = [Dice.from_dict(d) for d in state.get("counter_dice", [])]
+        self.stored_dice = _load_dice(state.get("stored_dice"))
+        self.counter_dice = _load_dice(state.get("counter_dice"))
 
     def to_dict(self):
         """Полная сериализация."""

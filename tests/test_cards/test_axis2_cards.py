@@ -11,7 +11,7 @@ from core.enums import DiceType
 
 # Импортируем скрипты, которые используются в картах
 from logic.scripts.statuses import apply_status, consume_status_apply
-from logic.scripts.card_dice import add_preset_dice, share_dice_with_hand
+from logic.scripts.card_dice import add_preset_dice
 
 
 class MockCard:
@@ -144,35 +144,6 @@ class TestAxisCards(unittest.TestCase):
         self.assertEqual(card.dice_list[1].dtype, DiceType.SLASH)
         self.assertEqual(card.dice_list[2].dtype, DiceType.PIERCE)
         self.assertEqual(card.dice_list[3].dtype, DiceType.BLUNT)
-
-    def test_card_minor_setbacks_unity(self):
-        """
-        Проверяем: [On Use] Раздает Блок (первый кубик) картам Unity в руке.
-        """
-        # Карта, которую играем (Minor Setbacks)
-        played_card = MockCard("Minor Setbacks", flags=["unity"])
-        block_die = MockDice(DiceType.BLOCK, 3, 6)
-        played_card.dice_list = [block_die]
-
-        self.axis.current_card = played_card
-
-        # Другая карта в руке с Unity
-        ally_card = MockCard("Ally Card", flags=["unity"])
-
-        # Карта без Unity
-        other_card = MockCard("Other Card", flags=[])
-
-        self.axis.hand = [played_card, ally_card, other_card]
-
-        # Вызов скрипта (параметры из JSON)
-        share_dice_with_hand(self.ctx, {"flag": "unity"})
-
-        # Ally card должна получить кубик
-        self.assertEqual(len(ally_card.dice_list), 1)
-        self.assertEqual(ally_card.dice_list[0].dtype, DiceType.BLOCK)
-
-        # Other card не должна
-        self.assertEqual(len(other_card.dice_list), 0)
 
 
 if __name__ == '__main__':

@@ -1,5 +1,9 @@
-streamlit run app.py
+LoR simulator
 
-or
+Установка (один раз):
+  python -m venv .venv
+  .venv\Scripts\pip install -r requirements.txt
 
-start.bat
+Запуск: start.bat
+
+Тесты: .venv\Scripts\python tests\run_all_tests.py

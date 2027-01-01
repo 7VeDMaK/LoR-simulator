@@ -62,9 +62,9 @@ class TestCounterStorage(unittest.TestCase):
         # После извлечения хранилище должно быть пустым
         self.assertEqual(len(self.unit.stored_dice), 0)
 
-    def test_active_recycled_counter_storage(self):
+    def test_active_recycled_counter_burns_out(self):
         """
-        Проверка: если контр-кубик выиграл и находится в active_counter, он тоже должен сохраниться.
+        Проверка: выигравший контр-кубик сгорает, когда у атакующего кончились кубики.
         """
         recycled_counter = MockDice(DiceType.PIERCE)
         recycled_counter.is_counter = True
@@ -75,9 +75,7 @@ class TestCounterStorage(unittest.TestCase):
         report = []
         store_remaining_dice(self.unit, queue=[], idx=0, active_cnt_tuple=active_tuple, log_list=report)
 
-        self.assertEqual(len(self.unit.stored_dice), 1)
-        self.assertEqual(self.unit.stored_dice[0].dtype, DiceType.PIERCE)
-        print("✅ Active Recycled Counter saved successfully")
+        self.assertEqual(self.unit.stored_dice, [])
 
 
 if __name__ == '__main__':
