@@ -1,6 +1,7 @@
 import streamlit as st
 
 from core.library import Library
+from core.unit.naming import ensure_unique_names
 from core.unit.unit import Unit
 from core.unit.unit_library import UnitLibrary
 from logic.state.state_manager import StateManager
@@ -70,7 +71,16 @@ def load_initial_state():
     
     # 1. Инициализация Ростера
     if 'roster' not in st.session_state:
-        st.session_state['roster'] = UnitLibrary.load_all() or {"Roland": Unit("Roland")}
+        st.session_state['roster'] = UnitLibrary.load_all() or {"Roland": Unit(name="Roland")}
+
+    if UnitLibrary.load_errors:
+        lines = "\n".join(f"- `{name}`: {err}" for name, err in UnitLibrary.load_errors)
+        st.sidebar.error(f"Не загрузились персонажи:\n{lines}")
+    if Library.duplicate_ids:
+        with st.sidebar.expander(f"⚠️ Карты с одинаковым id: {len(Library.duplicate_ids)}"):
+            st.caption("Игра использует карту из последнего файла в списке.")
+            for card_id, sources in Library.duplicate_ids.items():
+                st.markdown(f"- `{card_id}`: {', '.join(sources)}")
 
     roster_keys = sorted(list(st.session_state['roster'].keys()))
     if not roster_keys: st.stop()
@@ -102,6 +112,7 @@ def load_initial_state():
             except Exception as e:
                 print(f"Error loading right unit: {e}")
 
+        ensure_unique_names(team_left + team_right)
         for u in team_left + team_right: u.recalculate_stats()
 
         st.session_state['team_left'] = team_left

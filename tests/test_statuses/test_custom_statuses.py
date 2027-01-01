@@ -99,13 +99,11 @@ class TestCustomStatuses(unittest.TestCase):
 
         # Обычный режим (Атакующий): +5% за стак
         self.unit.memory["smoke_is_defensive"] = False
-        mod = status.get_damage_modifier(self.unit, stack=10)
-        self.assertAlmostEqual(mod, 0.5)
+        self.assertEqual(status.modify_incoming_damage(self.unit, 100, "hp", stack=10), 150)
 
         # Защитный режим: -3% за стак
         self.unit.memory["smoke_is_defensive"] = True
-        mod = status.get_damage_modifier(self.unit, stack=10)
-        self.assertAlmostEqual(mod, -0.3)
+        self.assertEqual(status.modify_incoming_damage(self.unit, 100, "hp", stack=10), 70)
 
     def test_smoke_cap_decay(self):
         """Спад дыма и лимит."""

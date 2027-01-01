@@ -186,18 +186,16 @@ class WeaknessStatus(_IncomingDamageIncreaseStatus):
 
 class WeakStatus(StatusEffect):
     id = "weak"
-    name = "Слабость"
-    description = "Получает на 25% больше урона за каждый стак (складывается)"
+    name = "Уязвимость"
+    description = "Получает +1 урона от атак за каждый стак (как Fragile в Library of Ruina)"
 
     def modify_incoming_damage(self, unit, amount, damage_type, stack=0, **kwargs):
         if damage_type == "hp":
             if stack == 0: stack = unit.get_status(self.id)
             if stack > 0:
-                # Каждый стак добавляет 25% урона (складывается)
-                multiplier = 1.0 + (0.25 * stack)
-                new_amount = int(amount * multiplier)
+                new_amount = amount + stack
                 logger.log(
-                    f"💢 Weak: {unit.name} takes increased damage: {amount} -> {new_amount} (stack: {stack}, x{multiplier:.2f})",
+                    f"💢 Weak: {unit.name} takes increased damage: {amount} -> {new_amount} (stack: {stack})",
                     LogLevel.VERBOSE, "Status"
                 )
                 return new_amount
@@ -219,8 +217,13 @@ class StaggerResistStatus(StatusEffect):
 
 class BleedStatus(StatusEffect):
     id = "bleed"
+    name = "Кровотечение"
+    description = (
+        "При использовании атакующей кости (попала она или нет) владелец получает урон, равный стакам.\n"
+        "Затем уходит треть стаков (с округлением вверх)."
+    )
 
-    def on_hit(self, ctx: RollContext, **kwargs):
+    def on_dice_use(self, ctx: RollContext, **kwargs):
         stack = kwargs.get('stack', 0)
         if ctx.dice.dtype in [DiceType.SLASH, DiceType.PIERCE, DiceType.BLUNT]:
             dmg = stack
@@ -236,7 +239,7 @@ class BleedStatus(StatusEffect):
 
             ctx.source.current_hp = max(0, ctx.source.current_hp - dmg)
 
-            remove_amt = stack // 2
+            remove_amt = (stack + 2) // 3  # Треть с округлением вверх: 5 -> 3
             ctx.source.remove_status("bleed", remove_amt)
 
             ctx.log.append(f"🩸 Bleed: {ctx.source.name} takes {dmg} dmg")
@@ -312,7 +315,7 @@ class RuptureStatus(StatusEffect):
     id = "rupture"
     name = "Разрыв"
     description = (
-        "Эффект Разрыва: Когда персонаж с Разрывом получает урон от любой атаки,\n"
+        "Эффект Разрыва: Когда по персонажу с Разрывом проходит урон от атаки (не от блока и не от горения),\n"
         "он получает дополнительный урон равный количеству стаков Разрыва.\n"
         "Затем стаки Разрыва уменьшаются в 2 раза (в меньшую сторону).\n"
         "Эффект имеет бесконечную длительность, пока не будет удален."
@@ -327,8 +330,9 @@ class RuptureStatus(StatusEffect):
         if rupture_stack <= 0:
             return
         
-        # Если урон не от атаки (может быть урон от статуса), не срабатываем
-        if amount <= 0:
+        # Срабатываем только от атаки: у горения и других статусов нет источника,
+        # а блок бьёт только по выдержке (dmg_type == "stagger")
+        if amount <= 0 or source is None or kwargs.get("dmg_type") == "stagger":
             return
         
         # Дополнительный урон = стакам Разрыва

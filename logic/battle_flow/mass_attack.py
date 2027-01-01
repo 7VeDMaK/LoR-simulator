@@ -2,6 +2,7 @@ import random
 
 from core.enums import CardType
 from core.logging import logger, LogLevel
+from logic.mechanics.scripts import trigger_dice_use
 
 
 def process_mass_attack(engine, action, opposing_team, round_label, executed_slots=None):
@@ -29,6 +30,14 @@ def process_mass_attack(engine, action, opposing_team, round_label, executed_slo
 
     for log in on_use_logs:
         logger.log(f"MassAtk On Use: {log}", LogLevel.VERBOSE, "MassAtk")
+
+    # Кости массовой атаки считаются использованными один раз, сколько бы целей ни было
+    used_atk_dice = set()
+
+    def mark_atk_die_used(die_idx, ctx):
+        if die_idx not in used_atk_dice:
+            used_atk_dice.add(die_idx)
+            trigger_dice_use(ctx)
 
     # Перебираем всех живых врагов
     for e_idx, target in enumerate(opposing_team):
@@ -124,8 +133,9 @@ def process_mass_attack(engine, action, opposing_team, round_label, executed_slo
         if is_summation:
             atk_sum = 0
             atk_rolls = []
-            for d in card.dice_list:
+            for d_idx, d in enumerate(card.dice_list):
                 ctx = engine._create_roll_context(source, target, d)
+                mark_atk_die_used(d_idx, ctx)
                 atk_sum += ctx.final_value
                 atk_rolls.append(str(ctx.final_value))
 
@@ -133,6 +143,7 @@ def process_mass_attack(engine, action, opposing_team, round_label, executed_slo
             def_rolls = []
             for d in target_dice_list:
                 ctx = engine._create_roll_context(target, source, d)
+                trigger_dice_use(ctx)
                 def_sum += ctx.final_value
                 def_rolls.append(str(ctx.final_value))
 
@@ -180,12 +191,14 @@ def process_mass_attack(engine, action, opposing_team, round_label, executed_slo
                 die_def = target_dice_list[i] if i < len(target_dice_list) else None
 
                 ctx_atk = engine._create_roll_context(source, target, die_atk)
+                mark_atk_die_used(i, ctx_atk)
                 val_atk = ctx_atk.final_value
 
                 val_def = 0
                 ctx_def = None
                 if die_def:
                     ctx_def = engine._create_roll_context(target, source, die_def)
+                    trigger_dice_use(ctx_def)
                     val_def = ctx_def.final_value
 
                 details = []

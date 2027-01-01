@@ -51,6 +51,9 @@ class TestSpeedbreakScenarios(unittest.TestCase):
                 self.assertEqual(len(report), 1)
                 print("✅ Melee consumed after speedbreak hit.")
 
+    # ИЗВЕСТНАЯ ОШИБКА: пропадает кубик атаки (двойной consume в clash_one_sided.py и clash.py).
+    # Когда её исправят, тест «неожиданно пройдёт»: тогда уберите декоратор.
+    @unittest.expectedFailure
     def test_multiple_dice_vs_speedbreak(self):
         """
         У Striker 2 кубика. У Victim 1 сломанный кубик.

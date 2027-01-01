@@ -67,7 +67,7 @@ class PassiveFanatReflect(BasePassive):
     name = "Зеркальный предел"
     description = "Вы не можете получить больше 100 урона за один удар. Весь урон превышающий 100 отражается обратно в атакующего."
 
-    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0) -> int:
+    def modify_incoming_damage(self, unit, amount: int, damage_type: str, stack=0, **kwargs) -> int:
         limit = 100
         if amount > limit:
             excess = amount - limit

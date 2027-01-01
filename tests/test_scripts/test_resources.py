@@ -36,9 +36,9 @@ class TestCardScripts(unittest.TestCase):
     def test_restore_hp_heal(self):
         """Тест: Лечение HP (положительное значение)."""
         # Используем with для явного патчинга
-        with patch('logic.scripts.card_scripts._check_conditions', return_value=True) as mock_cond, \
-                patch('logic.scripts.card_scripts._get_targets') as mock_targets, \
-                patch('logic.scripts.card_scripts._resolve_value') as mock_resolve:
+        with patch('logic.scripts.resources._check_conditions', return_value=True) as mock_cond, \
+                patch('logic.scripts.resources._get_targets') as mock_targets, \
+                patch('logic.scripts.resources._resolve_value') as mock_resolve:
             mock_targets.return_value = [self.unit]
             mock_resolve.return_value = 20  # Принудительно возвращаем 20
 
@@ -50,9 +50,9 @@ class TestCardScripts(unittest.TestCase):
 
     def test_restore_hp_drain(self):
         """Тест: Отнятие HP (отрицательное значение)."""
-        with patch('logic.scripts.card_scripts._check_conditions', return_value=True), \
-                patch('logic.scripts.card_scripts._get_targets') as mock_targets, \
-                patch('logic.scripts.card_scripts._resolve_value') as mock_resolve:
+        with patch('logic.scripts.resources._check_conditions', return_value=True), \
+                patch('logic.scripts.resources._get_targets') as mock_targets, \
+                patch('logic.scripts.resources._resolve_value') as mock_resolve:
             mock_targets.return_value = [self.unit]
             mock_resolve.return_value = -10
 
@@ -64,9 +64,9 @@ class TestCardScripts(unittest.TestCase):
 
     def test_restore_sp_recover(self):
         """Тест: Восстановление SP."""
-        with patch('logic.scripts.card_scripts._check_conditions', return_value=True), \
-                patch('logic.scripts.card_scripts._get_targets') as mock_targets, \
-                patch('logic.scripts.card_scripts._resolve_value') as mock_resolve:
+        with patch('logic.scripts.resources._check_conditions', return_value=True), \
+                patch('logic.scripts.resources._get_targets') as mock_targets, \
+                patch('logic.scripts.resources._resolve_value') as mock_resolve:
             mock_targets.return_value = [self.unit]
             mock_resolve.return_value = 15
 
@@ -78,9 +78,9 @@ class TestCardScripts(unittest.TestCase):
 
     def test_restore_sp_drain(self):
         """Тест: Урон по SP."""
-        with patch('logic.scripts.card_scripts._check_conditions', return_value=True), \
-                patch('logic.scripts.card_scripts._get_targets') as mock_targets, \
-                patch('logic.scripts.card_scripts._resolve_value') as mock_resolve:
+        with patch('logic.scripts.resources._check_conditions', return_value=True), \
+                patch('logic.scripts.resources._get_targets') as mock_targets, \
+                patch('logic.scripts.resources._resolve_value') as mock_resolve:
             mock_targets.return_value = [self.unit]
             mock_resolve.return_value = -10
 
@@ -95,9 +95,9 @@ class TestCardScripts(unittest.TestCase):
 
     def test_restore_stagger(self):
         """Тест: Восстановление Stagger."""
-        with patch('logic.scripts.card_scripts._check_conditions', return_value=True), \
-                patch('logic.scripts.card_scripts._get_targets') as mock_targets, \
-                patch('logic.scripts.card_scripts._resolve_value') as mock_resolve:
+        with patch('logic.scripts.resources._check_conditions', return_value=True), \
+                patch('logic.scripts.resources._get_targets') as mock_targets, \
+                patch('logic.scripts.resources._resolve_value') as mock_resolve:
             mock_targets.return_value = [self.unit]
             mock_resolve.return_value = 25
 

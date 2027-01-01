@@ -4,6 +4,7 @@ from logic.battle_flow.clash.clash_one_sided import handle_one_sided_exchange
 from logic.battle_flow.clash.clash_resolution import resolve_clash_round
 from logic.battle_flow.clash.clash_setup import setup_clash_parameters
 from logic.battle_flow.clash.clash_state import ClashParticipantState
+from logic.mechanics.scripts import trigger_dice_use
 
 
 def process_clash(engine, attacker, defender, round_label, is_left, spd_a, spd_d, intent_a=True, intent_d=True):
@@ -54,6 +55,7 @@ def process_clash(engine, attacker, defender, round_label, is_left, spd_a, spd_d
         # Создание контекстов
         ctx_a = engine._create_roll_context(attacker, defender, die_a, is_disadvantage=adv_a) if die_a else None
         ctx_d = engine._create_roll_context(defender, attacker, die_d, is_disadvantage=adv_d) if die_d else None
+        trigger_dice_use(ctx_a, ctx_d)
 
         # Связывание
         state_a.current_ctx = ctx_a

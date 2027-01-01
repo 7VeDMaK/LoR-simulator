@@ -2,6 +2,7 @@ import streamlit as st
 from core.enums import UnitType
 from core.ranks import RANK_THRESHOLDS
 from core.unit.unit_library import UnitLibrary
+from ui.profile.header import rename_unit_callback
 
 
 _TIER_NAME = {tier: name for _, name, tier in RANK_THRESHOLDS}
@@ -45,10 +46,9 @@ def render_basic_info(unit, is_edit_mode: bool):
 
     # === 1. ИМЯ (NAME) ===
     if is_edit_mode:
-        new_name = st.text_input("Имя", value=unit.name, key=f"name_inp_{u_key}")
-        if new_name != unit.name:
-            unit.name = new_name
-            UnitLibrary.save_unit(unit)
+        name_key = f"name_inp_{u_key}"
+        st.text_input("Имя", value=unit.name, key=name_key,
+                      on_change=rename_unit_callback, args=(unit, name_key))
     else:
         st.markdown(f"### {unit.name}")
 

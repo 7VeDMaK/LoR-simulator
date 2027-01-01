@@ -2,6 +2,7 @@ import copy
 
 import streamlit as st
 
+from core.unit.naming import unique_unit_name
 from ui.app_modules.state_controller import update_and_save_state
 
 
@@ -39,15 +40,12 @@ def render_team_builder_sidebar():
         if as_template:
             unit_to_add = copy.deepcopy(base_unit)
             existing_names = [u.name for u in st.session_state['team_left'] + st.session_state['team_right']]
-            count = 0
-            for name in existing_names:
-                if name.startswith(base_unit.name): count += 1
-            if count > 0:
-                unit_to_add.name = f"{base_unit.name} {count + 1}"
+            unit_to_add.name = unique_unit_name(base_unit.name, existing_names)
         else:
             all_current_units = st.session_state['team_left'] + st.session_state['team_right']
-            if any(u is base_unit for u in all_current_units):
-                st.sidebar.error(f"❌ {base_unit.name} уже в команде!")
+            if any(u is base_unit or u.name == base_unit.name for u in all_current_units):
+                st.session_state['team_builder_error'] = (
+                    f"❌ {base_unit.name} уже в команде! Чтобы добавить ещё одного, включите «Добавить как копию».")
                 return
             unit_to_add = base_unit
 
@@ -69,6 +67,10 @@ def render_team_builder_sidebar():
     if c_add_r.button("Add Right ➡️", width='stretch', disabled=is_team_locked):
         add_unit_to_team('team_right')
         st.rerun()
+
+    error = st.session_state.pop('team_builder_error', None)
+    if error:
+        st.sidebar.error(error)
 
     st.sidebar.markdown("---")
 

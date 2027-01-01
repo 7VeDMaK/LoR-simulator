@@ -97,7 +97,7 @@ class TestBranch1Talents(unittest.TestCase):
         self.unit.current_sp = 10  # < 25 (Кризис)
         self.unit.statuses = {}
 
-        talent.on_round_start(self.unit, self.log_func)
+        talent.on_round_start(self.unit, log_func=self.log_func)
 
         self.assertIn("distortion_form", self.unit.statuses)
         self.log_func.assert_called()
@@ -112,12 +112,13 @@ class TestBranch1Talents(unittest.TestCase):
 
         # Проверяем хук on_calculate_stats
         # (Передаем копию, чтобы не менять оригинал в тесте)
-        modified_stats = talent.on_calculate_stats(self.unit, base_stats.copy())
+        self.unit.attributes = base_stats.copy()
+        bonuses = talent.on_calculate_stats(self.unit)
 
-        # Ожидание: x1.5 (округление вниз int)
-        self.assertEqual(modified_stats["strength"], 15)  # 10 * 1.5
-        self.assertEqual(modified_stats["agility"], 30)  # 20 * 1.5
-        self.assertEqual(modified_stats["endurance"], 6)  # 4 * 1.5
+        # Ожидание: прибавка +50% (вместе с базой выходит x1.5)
+        self.assertEqual(bonuses["strength"], 5)
+        self.assertEqual(bonuses["agility"], 10)
+        self.assertEqual(bonuses["endurance"], 2)
 
         # --- 3. РЕГЕНЕРАЦИЯ SP ---
         # Конец раунда: зверь успокаивается
@@ -140,5 +141,4 @@ class TestBranch1Talents(unittest.TestCase):
         self.assertNotIn("distortion_form", self.unit.statuses)
 
         # Статы должны вернуться в норму (хук не сработает без статуса)
-        normal_stats = talent.on_calculate_stats(self.unit, base_stats.copy())
-        self.assertEqual(normal_stats["strength"], 10)
+        self.assertEqual(talent.on_calculate_stats(self.unit), {})

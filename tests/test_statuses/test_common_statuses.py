@@ -148,12 +148,11 @@ class TestStatuses(unittest.TestCase):
         res = weak.modify_incoming_damage(self.unit, 10, "hp", stack=2)
         self.assertEqual(res, 12)
 
-    def test_weak_percent(self):
-        """Слабость (Weak): +25% урона."""
+    def test_weak_flat(self):
+        """Уязвимость (Weak): +1 урона за стак, как Fragile в Library of Ruina."""
         status = WeakStatus()
-        # 20 урона * 1.25 = 25
-        res = status.modify_incoming_damage(self.unit, 20, "hp", stack=1)
-        self.assertEqual(res, 25)
+        res = status.modify_incoming_damage(self.unit, 20, "hp", stack=3)
+        self.assertEqual(res, 23)
 
     def test_stagger_resist(self):
         """Stagger Resist снижает урон по стаггеру."""
@@ -175,18 +174,18 @@ class TestStatuses(unittest.TestCase):
         # 10 стаков кровотечения
         self.unit.current_hp = 100
 
-        status.on_hit(ctx, stack=10)
+        status.on_dice_use(ctx, stack=10)
 
         # Урон = стаки = 10. HP = 90.
         self.assertEqual(self.unit.current_hp, 90)
-        # Стаки должны уменьшиться на половину (10 // 2 = 5 снимаем)
+        # Уходит треть стаков с округлением вверх (10 -> 6)
         # В моке remove_status просто вызывается, проверим лог или состояние
         # (MockUnit.remove_status нужно, чтобы bleed был в словаре)
-        # В тесте status.on_hit вызывает remove_status.
+        # В тесте status.on_dice_use вызывает remove_status.
         # Для проверки нам нужно, чтобы стаки были в юните.
         self.unit.statuses["bleed"] = 10
-        status.on_hit(ctx, stack=10)  # Второй вызов, но логика та же
-        self.assertEqual(self.unit.get_status("bleed"), 5)  # 10 - 5 = 5
+        status.on_dice_use(ctx, stack=10)  # Второй вызов, но логика та же
+        self.assertEqual(self.unit.get_status("bleed"), 6)
 
     def test_burn(self):
         """Ожог в конце раунда."""

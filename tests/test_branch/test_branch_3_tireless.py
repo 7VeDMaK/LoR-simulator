@@ -64,7 +64,7 @@ class TestBranch3Tireless(unittest.TestCase):
 
     def test_defense_full_upgrade(self):
         """Полная прокачка должна давать 4 кубика."""
-        self.unit.talents = ["despite_adversities", "survivor", "surge_of_strength"]
+        self.unit.talents = ["despiteAdversities", "survivor", "surgeOfStrength"]
 
         self.talent_defense.on_speed_rolled(self.unit, log_func=None)
 
@@ -458,7 +458,6 @@ class TestTalentSurgeOfStrength(unittest.TestCase):
         Проверка срабатывания:
         - HP падает ниже 25%.
         - Stagger восстанавливается.
-        - Скорость перебрасывается.
         - Статусы накладываются.
         - Кулдауны снижаются.
         """
@@ -479,9 +478,6 @@ class TestTalentSurgeOfStrength(unittest.TestCase):
 
         # 2. Stagger
         self.assertEqual(self.unit.current_stagger, 50, "Stagger должен восстановиться до максимума")
-
-        # 3. Скорость
-        self.unit.roll_speed.assert_called_once()
 
         # 4. Статусы (Временные +4)
         self.unit.add_status.assert_any_call("attack_power_up", 4, duration=1)

@@ -48,6 +48,16 @@ def trigger_unit_event(event_name, unit, *args, **kwargs):
         unit.trigger_mechanics(event_name, unit, *args, **kwargs)
 
 
+def trigger_dice_use(*contexts):
+    """
+    Событие "кость использована": один раз на бросок, независимо от попадания.
+    Сейчас на него реагирует Кровотечение.
+    """
+    for ctx in contexts:
+        if ctx and hasattr(ctx.source, "trigger_mechanics"):
+            ctx.source.trigger_mechanics("on_dice_use", ctx)
+
+
 def handle_clash_outcome(trigger, ctx: RollContext):
     """
     Обрабатывает on_clash_win / on_clash_lose.

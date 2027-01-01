@@ -75,9 +75,10 @@ class TestEditorFullCycle(unittest.TestCase):
         self.assertEqual(len(cards_b), 1)
         self.assertEqual(cards_b[0].name, "Mover (Moved)")
 
-        # Проверяем, что в А осталась старая версия (так работает "Дублирование/Перенос" без явного удаления)
-        cards_a_again = Library.load_cards_from_file(self.pack_a)
-        self.assertEqual(cards_a_again[0].name, "Mover")
+        # В паке А карты больше нет: иначе на диске остались бы две карты с одним id
+        self.assertEqual(Library.load_cards_from_file(self.pack_a), [])
+        with open(self.path_a, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["cards"], [])
 
     def test_duplicate_card_logic(self):
         """Тест 3: Логика дублирования (создание копии с новым ID)."""
