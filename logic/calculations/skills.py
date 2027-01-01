@@ -1,3 +1,5 @@
+import math
+
 from core.logging import logger, LogLevel
 from logic.calculations.base_calc import get_word, safe_int_div
 
@@ -36,7 +38,7 @@ def apply_skill_effects(skills, mods):
     shields = skills["shields"]
     mod_shields = safe_int_div(shields, 3)
     if mod_shields != 0:
-        val = int(mod_shields * 0.8)
+        val = math.ceil(round(mod_shields * 0.8, 6))  # Округляется вверх
         if val != 0:
             word = get_word(val)
             mods["power_block"]["flat"] += val

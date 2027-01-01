@@ -98,5 +98,13 @@ def calculate_pools(unit, attrs, skills, mods):
         logger.log(f"{word} 😵 выдержку на {abs(stg_pct)}%", LogLevel.VERBOSE, "Stats")
 
     mods["stagger"]["flat"] += base_stg + unit.implants_stagger_flat
-    mods["stagger"]["pct"] += stg_pct + unit.implants_stagger_pct
-    unit.max_stagger = get_modded_value(0, "stagger", mods)
+    mods["stagger"]["pct"] += unit.implants_stagger_pct
+
+    # Сила воли: +1% за уровень, но не меньше +1 за уровень.
+    # При базе ниже 100 один процент даёт меньше единицы, поэтому прибавляем уровни напрямую.
+    willpower_flat = 0
+    if stg_pct > 0 and mods["stagger"]["flat"] < 100:
+        willpower_flat = stg_pct
+    else:
+        mods["stagger"]["pct"] += stg_pct
+    unit.max_stagger = get_modded_value(0, "stagger", mods) + willpower_flat

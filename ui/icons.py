@@ -53,7 +53,7 @@ ICON_FILES = {
     "fragile": "Fragile.webp",
     "vulnerable": "Vulnerable.webp",  # Рассредоточенность - снижает защитные кубы
     "weakness": "AttackPowerDown.webp",  # Weakness = снижение силы атаки
-    "weak": "Weak.webp",  # Weak = получает +25% урона
+    "weak": "Weak.webp",  # Weak = Уязвимость, +1 получаемого урона за стак
     "under_crosshairs": "UnderCrosshairsStatus_Light.png",  # Под Прицелом (8 ветка)
 
     # Resist Up/Down (Ахиллесова пята и защиты)

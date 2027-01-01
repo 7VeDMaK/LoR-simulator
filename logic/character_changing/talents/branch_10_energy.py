@@ -456,7 +456,7 @@ class TalentFeint(BasePassive):
 class TalentWeakPointEnergy(BasePassive):
     id = "weak_point_energy"
     name = "Уязвимая точка (Б)"
-    description = "10.7 Б (Опц): Атаки накладывают Уязвимость (+25% урона) на след. раунд."
+    description = "10.7 Б (Опц): Атаки накладывают Уязвимость (+1 к получаемому урону) на след. раунд."
     is_active_ability = False
 
     def on_hit(self, ctx, **kwargs):
@@ -466,7 +466,7 @@ class TalentWeakPointEnergy(BasePassive):
             logger.log(f"💔 {self.name} activated for {ctx.source.name}!", LogLevel.NORMAL, "Talent")
             
             if ctx.log:
-                ctx.log.append(f"💔 **{self.name}**: {ctx.target.name} получит Слабость в следующем раунде (+25% урона)!")
+                ctx.log.append(f"💔 **{self.name}**: {ctx.target.name} получает Уязвимость (+1 к получаемому урону)!")
             
             logger.log(f"💔 {self.name}: Applied weak status to {ctx.target.name} for next round", LogLevel.VERBOSE, "Talent")
 

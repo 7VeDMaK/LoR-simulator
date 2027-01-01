@@ -1,5 +1,6 @@
 from core.enums import DiceType
 from core.logging import logger, LogLevel
+from logic.mechanics.scripts import trigger_dice_use
 
 
 def resolve_counter_clash(engine, source, target, die_atk, die_cnt, adv_atk):
@@ -12,6 +13,7 @@ def resolve_counter_clash(engine, source, target, die_atk, die_cnt, adv_atk):
     # Создаем контексты бросков
     ctx_atk = engine._create_roll_context(source, target, die_atk, is_disadvantage=adv_atk)
     ctx_cnt = engine._create_roll_context(target, source, die_cnt)
+    trigger_dice_use(ctx_atk, ctx_cnt)
 
     # Связываем их для проверки эффектов "On Clash"
     ctx_atk.opponent_ctx = ctx_cnt
@@ -93,6 +95,7 @@ def resolve_passive_defense(engine, source, target, die_atk, die_def, adv_atk, a
     target.current_die = die_def
     ctx_atk = engine._create_roll_context(source, target, die_atk, is_disadvantage=adv_atk)
     ctx_def = engine._create_roll_context(target, source, die_def, is_disadvantage=adv_def)
+    trigger_dice_use(ctx_atk, ctx_def)
 
     ctx_atk.opponent_ctx = ctx_def
     ctx_def.opponent_ctx = ctx_atk
@@ -149,6 +152,7 @@ def resolve_unopposed_hit(engine, source, target, die_atk, adv_atk, flags):
         outcome += " (Speed Break)"
 
     ctx_atk = engine._create_roll_context(source, target, die_atk, is_disadvantage=adv_atk)
+    trigger_dice_use(ctx_atk)
 
     ATK_TYPES = [DiceType.SLASH, DiceType.PIERCE, DiceType.BLUNT]
 
